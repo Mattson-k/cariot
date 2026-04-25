@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CAREGIVER
+  SENIOR
+}
+
+enum SyncProvider {
+  GOOGLE
+  OUTLOOK
+}
+
+enum RideStatus {
+  PENDING
+  BOOKED
+  EN_ROUTE_PICKUP
+  ARRIVED_PICKUP
+  IN_TRANSIT
+  ARRIVED_AT_DEST
+  APPOINTMENT_IN_PROGRESS
+  RETURN_REQUESTED
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  SMS
+  PUSH
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  phone         String?
+  role          Role
+  fullName      String
+  address       String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Relationships
+  seniors       Relationship[] @relation("CaregiverToSeniors")
+  caregivers    Relationship[] @relation("SeniorToCaregivers")
+  calendarSyncs CalendarSync[]
+  rideEvents    RideEvent[]    @relation("SeniorRides")
+  managedRides  RideEvent[]    @relation("CaregiverRides")
+  notifications Notification[]
+}
+
+model Relationship {
+  id           String @id @default(uuid())
+  caregiverId  String
+  seniorId     String
+  caregiver    User   @relation("CaregiverToSeniors", fields: [caregiverId], references: [id])
+  senior       User   @relation("SeniorToCaregivers", fields: [seniorId], references: [id])
+
+  @@unique([caregiverId, seniorId])
+}
+
+model CalendarSync {
+  id           String       @id @default(uuid())
+  seniorId     String
+  senior       User         @relation(fields: [seniorId], references: [id])
+  provider     SyncProvider
+  accessToken  String
+  refreshToken String
+  lastSyncedAt DateTime?
+  createdAt    DateTime     @default(now())
+}
+
+model RideEvent {
+  id                 String       @id @default(uuid())
+  seniorId           String
+  senior             User         @relation("SeniorRides", fields: [seniorId], references: [id])
+  caregiverId        String
+  caregiver          User         @relation("CaregiverRides", fields: [caregiverId], references: [id])
+  calendarEventId    String?
+  pickupAddress      String
+  destinationAddress String
+  scheduledTime      DateTime
+  actualPickupTime   DateTime?
+  arrivalAtDestTime  DateTime?
+  status             RideStatus   @default(PENDING)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  
+  notifications      Notification[]
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  rideEventId String?
+  rideEvent   RideEvent?       @relation(fields: [rideEventId], references: [id])
+  recipientId String
+  recipient   User             @relation(fields: [recipientId], references: [id])
+  type        NotificationType
+  message     String
+  sentAt      DateTime         @default(now())
+}

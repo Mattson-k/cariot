@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/cariot?schema=public
+      - ENCRYPTION_KEY=your-32-character-secret-key-here
+      - TWILIO_ACCOUNT_SID=your_sid
+      - TWILIO_AUTH_TOKEN=your_token
+      - TWILIO_PHONE_NUMBER=your_number
+      - GOOGLE_CLIENT_ID=your_id
+      - GOOGLE_CLIENT_SECRET=your_secret
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=cariot
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
