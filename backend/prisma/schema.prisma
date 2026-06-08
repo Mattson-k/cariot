@@ -36,15 +36,15 @@ enum NotificationType {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  phone         String?
-  role          Role
-  fullName      String
-  address       String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  
+  id        String   @id @default(uuid())
+  email     String   @unique
+  phone     String?
+  role      Role
+  fullName  String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Relationships
   seniors       Relationship[] @relation("CaregiverToSeniors")
   caregivers    Relationship[] @relation("SeniorToCaregivers")
@@ -55,52 +55,62 @@ model User {
 }
 
 model Relationship {
-  id           String @id @default(uuid())
-  caregiverId  String
-  seniorId     String
-  caregiver    User   @relation("CaregiverToSeniors", fields: [caregiverId], references: [id])
-  senior       User   @relation("SeniorToCaregivers", fields: [seniorId], references: [id])
+  id          String @id @default(uuid())
+  caregiverId String
+  seniorId    String
+  caregiver   User   @relation("CaregiverToSeniors", fields: [caregiverId], references: [id], onDelete: Cascade)
+  senior      User   @relation("SeniorToCaregivers", fields: [seniorId], references: [id], onDelete: Cascade)
 
   @@unique([caregiverId, seniorId])
+  @@index([seniorId])
 }
 
 model CalendarSync {
   id           String       @id @default(uuid())
   seniorId     String
-  senior       User         @relation(fields: [seniorId], references: [id])
+  senior       User         @relation(fields: [seniorId], references: [id], onDelete: Cascade)
   provider     SyncProvider
-  accessToken  String
-  refreshToken String
+  accessToken  String // Store application-encrypted values only.
+  refreshToken String // Store application-encrypted values only.
   lastSyncedAt DateTime?
   createdAt    DateTime     @default(now())
+
+  @@unique([seniorId, provider])
 }
 
 model RideEvent {
-  id                 String       @id @default(uuid())
+  id                 String     @id @default(uuid())
   seniorId           String
-  senior             User         @relation("SeniorRides", fields: [seniorId], references: [id])
+  senior             User       @relation("SeniorRides", fields: [seniorId], references: [id], onDelete: Restrict)
   caregiverId        String
-  caregiver          User         @relation("CaregiverRides", fields: [caregiverId], references: [id])
+  caregiver          User       @relation("CaregiverRides", fields: [caregiverId], references: [id], onDelete: Restrict)
   calendarEventId    String?
   pickupAddress      String
   destinationAddress String
   scheduledTime      DateTime
   actualPickupTime   DateTime?
   arrivalAtDestTime  DateTime?
-  status             RideStatus   @default(PENDING)
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
-  
-  notifications      Notification[]
+  status             RideStatus @default(PENDING)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  notifications Notification[]
+
+  @@index([seniorId, scheduledTime])
+  @@index([caregiverId, scheduledTime])
+  @@index([status, scheduledTime])
 }
 
 model Notification {
   id          String           @id @default(uuid())
   rideEventId String?
-  rideEvent   RideEvent?       @relation(fields: [rideEventId], references: [id])
+  rideEvent   RideEvent?       @relation(fields: [rideEventId], references: [id], onDelete: SetNull)
   recipientId String
-  recipient   User             @relation(fields: [recipientId], references: [id])
+  recipient   User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   type        NotificationType
   message     String
   sentAt      DateTime         @default(now())
+
+  @@index([recipientId, sentAt])
+  @@index([rideEventId])
 }

@@ -2,6 +2,14 @@
 
 Moving from a sandbox to a production environment for ride-sharing and medical logistics requires strict adherence to security and API requirements.
 
+## Launch Blockers
+- [ ] Replace all hard-coded frontend data with authenticated API calls.
+- [ ] Implement authentication, caregiver/senior authorization, and session revocation.
+- [ ] Add and test Prisma migrations; connect readiness checks to PostgreSQL and required dependencies.
+- [ ] Encrypt OAuth tokens and addresses before persistence using a managed key service.
+- [ ] Replace `MockRideService` with an approved production ride provider.
+- [ ] Add integration, end-to-end, accessibility, and disaster-recovery tests.
+
 ## 1. Ride-Sharing APIs (Uber/Lyft)
 - [ ] **Request Production Access**: Uber and Lyft require manual review for production API access. You must prove the "coordination" value and show that you aren't just building a clone.
 - [ ] **Compliance Audit**: Ensure the app follows brand guidelines (colors, logos, and attribution).

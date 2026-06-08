@@ -1,8 +1,7 @@
 import { google } from 'googleapis';
-import { OAuth2Client } from 'google-auth-library';
 
 export class CalendarService {
-  private oauth2Client: OAuth2Client;
+  private oauth2Client: InstanceType<typeof google.auth.OAuth2>;
 
   constructor() {
     this.oauth2Client = new google.auth.OAuth2(

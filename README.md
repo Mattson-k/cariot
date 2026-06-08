@@ -2,12 +2,13 @@
 
 Cariot is a coordination layer for senior transportation, integrating ride-sharing APIs with medical calendar synchronization to provide adult children with peace of mind.
 
-## Current Progress (Alpha v0.1)
+## Current Progress (Alpha v0.2)
 
 ### Backend (Node.js + TypeScript)
 - [x] **Phase 1: Architecture & Data Modeling**: Defined PostgreSQL schema with Prisma (Users, Relationships, Ride State Machine).
 - [x] **Phase 2: The API Bridge**: Implemented `CalendarWatcher` for automated ride scheduling based on upcoming appointments.
 - [x] **Phase 3: The Coordination Loop**: Built `MockRideService` to simulate state transitions (Arriving, Completed, Geofence triggers).
+- [x] **Production Baseline**: HTTP health/readiness probes, request hardening, rate limits, validated production configuration, graceful shutdown, tests, and CI.
 
 ### Frontend (React Native + Expo)
 - [x] **Phase 4: Frontend Development**:
@@ -25,7 +26,8 @@ Cariot is a coordination layer for senior transportation, integrating ride-shari
 ### Backend
 1. `cd backend`
 2. `npm install`
-3. `npm run dev` (Runs the simulation)
+3. `npm run dev` (Starts the API on port 3000)
+4. `curl http://localhost:3000/health`
 
 ### Frontend
 1. `cd frontend`
@@ -35,5 +37,5 @@ Cariot is a coordination layer for senior transportation, integrating ride-shari
 ### Deployment & Infrastructure (Phase 6)
 - [x] **Containerization**: Full Docker support with `Dockerfile` and `docker-compose`.
 - [x] **CI/CD**: Automated GitHub Actions workflow for builds and tests.
-- [x] **Production Ready**: Created a comprehensive `PRODUCTION_CHECKLIST.md` for API and security compliance.
+- [ ] **Production Ready**: The technical baseline is in place, but real ride-provider integration, authentication/authorization, encrypted token persistence, migrations, observability, and compliance validation remain launch blockers.
 - [x] **Environment Config**: Standardized `.env.example` for secure secret management.
